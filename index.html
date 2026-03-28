@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="海南七日">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0099FF">
+<meta name="application-name" content="海南七日">
+
+<!-- PWA Manifest -->
+<link rel="manifest" href="manifest.json">
+
+<!-- Apple Touch Icons -->
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+
+<!-- 普通 favicon -->
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-96.png">
+
+<title>🌴 海南七日 · 旅行助手</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ==================== 身份选择蒙层 ==================== -->
+<div id="identityScreen" class="identity-screen">
+  <div class="identity-card">
+    <div class="identity-header">
+      <div class="identity-emoji">🌴</div>
+      <h2>海南七日</h2>
+      <p>珠海 → 三亚 · 5月11日–17日</p>
+      <span class="identity-sub">选择你的身份，开始规划</span>
+    </div>
+    <div class="identity-members" id="identityMembers"></div>
+    <p class="identity-tip">选择后可随时在右上角切换</p>
+  </div>
+</div>
+
+<!-- ==================== 主应用 ==================== -->
+<div id="app" class="app-hidden">
+
+  <!-- 顶部导航（桌面端） -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-icon">🌴</span>
+        <div class="logo-text">
+          <h1>海南七日</h1>
+          <span class="logo-sub">珠海 → 三亚 · 5月11–17日</span>
+        </div>
+      </div>
+    </div>
+    <nav class="main-nav desktop-nav">
+      <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">
+        <span class="nav-icon">🗺️</span><span>总览</span>
+      </button>
+      <button class="nav-btn" data-tab="itinerary" onclick="switchTab('itinerary')">
+        <span class="nav-icon">📅</span><span>行程</span>
+      </button>
+      <button class="nav-btn" data-tab="members" onclick="switchTab('members')">
+        <span class="nav-icon">👥</span><span>成员</span>
+      </button>
+      <button class="nav-btn" data-tab="budget" onclick="switchTab('budget')">
+        <span class="nav-icon">💰</span><span>预算</span>
+      </button>
+      <button class="nav-btn" data-tab="packing" onclick="switchTab('packing')">
+        <span class="nav-icon">🎒</span><span>打包</span>
+      </button>
+      <button class="nav-btn" data-tab="villa" onclick="switchTab('villa')">
+        <span class="nav-icon">🏠</span><span>别墅</span>
+      </button>
+      <button class="nav-btn" data-tab="food" onclick="switchTab('food')">
+        <span class="nav-icon">🍜</span><span>美食</span>
+      </button>
+      <button class="nav-btn" data-tab="notes" onclick="switchTab('notes')">
+        <span class="nav-icon">📝</span><span>笔记</span>
+      </button>
+      <button class="nav-btn" data-tab="advisor" onclick="switchTab('advisor')">
+        <span class="nav-icon">🤖</span><span>AI顾问</span>
+      </button>
+    </nav>
+    <div class="header-actions">
+      <!-- 当前用户头像 -->
+      <button class="user-badge" id="userBadge" onclick="showUserSwitch()" title="切换身份">
+        <span id="userAvatarTop">👤</span>
+        <span id="userNameTop" style="font-size:12px;max-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+      </button>
+      <div class="weather-mini" id="weatherMini">
+        <span>☀️ 三亚</span><span id="tempMini">32°C</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="app-main" id="appMain">
+
+    <!-- ==================== 总览 TAB ==================== -->
+    <section id="tab-overview" class="tab-content active">
+      <div class="overview-hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+          <h2 class="hero-title">海南 · 慢游七日</h2>
+          <p class="hero-subtitle">9人独栋别墅 · 珠海直飞 · 不过分打卡</p>
+          <div class="hero-stats">
+            <div class="stat-card">
+              <span class="stat-num">7</span>
+              <span class="stat-label">天</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-num">9</span>
+              <span class="stat-label">人</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-num" id="totalBudgetDisplay">¥—</span>
+              <span class="stat-label">总预算</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-num" id="perPersonDisplay">¥—</span>
+              <span class="stat-label">人均</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="card-header">
+          <h3>📋 七日行程概览</h3>
+          <button class="btn-sm" onclick="switchTab('itinerary')">查看详情 →</button>
+        </div>
+        <div class="trip-timeline" id="tripTimeline"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="section-card">
+          <div class="card-header"><h3>🌤️ 天气预报</h3><span class="badge">5月三亚</span></div>
+          <div class="weather-grid" id="weatherGrid"></div>
+        </div>
+        <div class="section-card">
+          <div class="card-header"><h3>✈️ 航班信息</h3></div>
+          <div class="flight-card" id="flightInfo"></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="card-header"><h3>⚡ 出行提醒</h3></div>
+        <div class="reminders-grid" id="remindersGrid"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="card-header"><h3>✅ 准备进度</h3><span class="progress-pct" id="prepProgress">0%</span></div>
+        <div class="prep-list" id="prepList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 行程 TAB ==================== -->
+    <section id="tab-itinerary" class="tab-content">
+      <div class="itinerary-layout">
+        <div class="day-sidebar">
+          <div class="sidebar-title">选择日期</div>
+          <div class="day-list" id="dayList"></div>
+          <div class="sidebar-actions">
+            <button class="btn-outline" onclick="addNewDay()">📅 添加天数</button>
+            <button class="btn-outline" onclick="addActivity()">+ 添加活动</button>
+            <button class="btn-outline" style="color:#e74c3c;border-color:#e74c3c" onclick="clearAllItinerary()">🗑️ 清空行程</button>
+          </div>
+        </div>
+        <div class="day-detail" id="dayDetail">
+          <div class="day-detail-loading">请选择左侧日期查看详情</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 成员 TAB ==================== -->
+    <section id="tab-members" class="tab-content">
+      <!-- 实时同步状态提示 -->
+      <div id="syncStatusBanner" style="display:none;margin-bottom:12px;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:600;text-align:center"></div>
+      <div class="section-card">
+        <div class="card-header">
+          <h3>👥 出行成员</h3>
+          <button class="btn-primary" onclick="addMember()">+ 添加成员</button>
+        </div>
+        <div class="members-grid" id="membersGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;padding:4px 0"></div>
+      </div>
+      <div class="section-card">
+        <div class="card-header"><h3>🎯 分工安排</h3></div>
+        <div class="roles-table" id="rolesTable"></div>
+      </div>
+      <div class="section-card">
+        <div class="card-header"><h3>🚗 座位安排</h3></div>
+        <div class="seating-plan" id="seatingPlan"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 预算 TAB ==================== -->
+    <section id="tab-budget" class="tab-content">
+      <div id="budgetCharts"></div>
+      <div class="budget-summary" id="budgetSummary"></div>
+      <div class="two-col">
+        <div class="section-card">
+          <div class="card-header"><h3>📊 费用分类</h3></div>
+          <div class="chart-container">
+            <canvas id="budgetChart" width="300" height="300"></canvas>
+          </div>
+          <div class="budget-legend" id="budgetLegend"></div>
+        </div>
+        <div class="section-card">
+          <div class="card-header">
+            <h3>📝 费用记录</h3>
+            <button class="btn-primary" onclick="addExpense()">+ 记录费用</button>
+          </div>
+          <div class="expense-list" id="expenseList"></div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="card-header"><h3>🧮 AA分摊计算</h3></div>
+        <div class="split-calculator" id="splitCalculator"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 打包 TAB ==================== -->
+    <section id="tab-packing" class="tab-content">
+      <div class="packing-header">
+        <div class="packing-progress">
+          <span>打包进度</span>
+          <div class="progress-bar"><div class="progress-fill" id="packingFill"></div></div>
+          <span id="packingCount">0/0</span>
+        </div>
+        <button class="btn-primary" onclick="addPackingItem()">+ 添加物品</button>
+        <button class="btn-primary" onclick="addPackingCategory()" style="background:var(--secondary)">+ 分类</button>
+      </div>
+      <!-- 云同步状态提示 -->
+      <div class="cloud-sync-bar" id="cloudSyncBar" style="display:none">
+        <span id="cloudSyncText">☁️ 同步中...</span>
+      </div>
+      <div class="packing-grid" id="packingGrid"></div>
+    </section>
+
+    <!-- ==================== 别墅 TAB ==================== -->
+    <section id="tab-villa" class="tab-content">
+      <div class="section-card villa-hero">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div class="villa-info" id="villaInfo" style="flex:1"></div>
+          <button onclick="editVillaInfo()" style="font-size:12px;padding:5px 12px;border-radius:10px;border:1px solid #ddd;background:#fff;cursor:pointer;color:#555;white-space:nowrap;margin-left:8px;flex-shrink:0">✏️ 编辑</button>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="section-card">
+          <div class="card-header">
+            <h3>🛏️ 房间分配</h3>
+            <button class="btn-primary" onclick="addRoom()">+ 添加房间</button>
+          </div>
+          <div class="room-assignment" id="roomAssignment"></div>
+        </div>
+        <div class="section-card">
+          <div class="card-header"><h3>📋 别墅规则</h3><button class="btn-sm" onclick="editVillaRules()">✏️ 编辑</button></div>
+          <div class="villa-rules" id="villaRules"></div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="card-header"><h3>🛒 采购清单</h3><button class="btn-sm" onclick="addShoppingItem()">+添加</button></div>
+        <div class="shopping-list" id="shoppingList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 美食 TAB ==================== -->
+    <section id="tab-food" class="tab-content">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+        <div class="food-filter" style="margin-bottom:0;flex:1">
+          <button class="filter-btn active" onclick="filterFood('all', this)">全部</button>
+          <button class="filter-btn" onclick="filterFood('seafood', this)">🦞 海鲜</button>
+          <button class="filter-btn" onclick="filterFood('local', this)">🍚 本地菜</button>
+          <button class="filter-btn" onclick="filterFood('bbq', this)">🔥 烧烤</button>
+          <button class="filter-btn" onclick="filterFood('cafe', this)">☕ 咖啡</button>
+          <button class="filter-btn" onclick="filterFood('fruit', this)">🍉 水果</button>
+        </div>
+        <button class="btn-primary" onclick="addFoodItem()" style="white-space:nowrap;flex-shrink:0">+ 添加美食</button>
+      </div>
+      <div class="food-grid" id="foodGrid"></div>
+    </section>
+
+    <!-- ==================== 笔记 TAB ==================== -->
+    <section id="tab-notes" class="tab-content">
+      <div class="two-col">
+        <div class="section-card">
+          <div class="card-header">
+            <h3>📝 旅行笔记</h3>
+            <button class="btn-primary" onclick="addNote()">+ 新建</button>
+          </div>
+          <div class="notes-list" id="notesList"></div>
+        </div>
+        <div class="section-card">
+          <div class="card-header"><h3>💡 实用贴士</h3></div>
+          <div class="tips-list" id="tipsList"></div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="card-header"><h3>📞 紧急联系</h3></div>
+        <div class="emergency-contacts" id="emergencyContacts"></div>
+      </div>
+    </section>
+
+    <!-- ==================== AI顾问 TAB ==================== -->
+    <section id="tab-advisor" class="tab-content">
+      <div class="advisor-layout">
+        <!-- 顶部介绍 -->
+        <div class="advisor-header-card">
+          <div style="font-size:40px;margin-bottom:8px;">🤖</div>
+          <h3 style="margin:0 0 6px;font-size:18px;font-weight:700">海南旅行 AI 顾问</h3>
+          <p style="margin:0;font-size:13px;color:var(--text-light)">帮你规划行程、推荐景点、估算预算、解答疑问</p>
+        </div>
+
+        <!-- 快捷问题 -->
+        <div class="advisor-quick-btns" id="advisorQuickBtns">
+          <button onclick="advisorQuickAsk('帮我规划一个海南三亚5天行程，我们有9个人，喜欢海边放松，不想太赶')">📋 帮我规划行程</button>
+          <button onclick="advisorQuickAsk('三亚有哪些必去景点？哪些适合一群朋友一起玩？')">🏖️ 推荐必去景点</button>
+          <button onclick="advisorQuickAsk('三亚有什么特色美食和餐厅推荐？有没有本地人去的地方？')">🍜 推荐美食餐厅</button>
+          <button onclick="advisorQuickAsk('我们9个人去三亚住别墅，5月份天气怎么样？有什么要注意的？')">🌤️ 天气与注意事项</button>
+          <button onclick="advisorQuickAsk('帮我估算一下9个人去三亚7天的旅行总费用，包括机票、住宿、餐饮、景点')">💰 估算旅行预算</button>
+          <button onclick="advisorQuickAsk('三亚有哪些好玩的水上活动和户外项目推荐？')">🤿 水上活动推荐</button>
+        </div>
+
+        <!-- 聊天区域 -->
+        <div class="advisor-chat-container">
+          <div class="advisor-messages" id="advisorMessages">
+            <div class="advisor-msg assistant">
+              <div class="advisor-avatar">🤖</div>
+              <div class="advisor-bubble">
+                你好！我是你的海南旅行 AI 顾问 🌴<br><br>
+                我可以帮你：<br>
+                • <strong>规划行程</strong> — 根据你的需求定制每天计划<br>
+                • <strong>推荐景点</strong> — 精选三亚必去地点<br>
+                • <strong>美食推荐</strong> — 本地特色餐厅和美食<br>
+                • <strong>预算规划</strong> — 帮你估算各项费用<br>
+                • <strong>出行建议</strong> — 天气、注意事项等<br><br>
+                有什么想了解的，直接说！👇
+              </div>
+            </div>
+          </div>
+
+          <!-- 输入区 -->
+          <div class="advisor-input-area">
+            <textarea class="advisor-input" id="advisorInput" placeholder="问我任何关于海南旅行的问题..." rows="2"
+              onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAdvisorMsg()}"
+            ></textarea>
+            <button class="advisor-send-btn" id="advisorSendBtn" onclick="sendAdvisorMsg()">
+              <span>发送</span>
+              <span style="font-size:16px">↑</span>
+            </button>
+          </div>
+          <div style="font-size:11px;color:var(--text-light);text-align:center;padding:4px 0 8px">
+            由 AI 提供，仅供参考，请结合实际情况判断
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 底部导航（移动端） ==================== -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="bnav-btn active" data-tab="overview" onclick="switchTab('overview')">
+      <span class="bnav-icon">🗺️</span>
+      <span class="bnav-label">总览</span>
+    </button>
+    <button class="bnav-btn" data-tab="itinerary" onclick="switchTab('itinerary')">
+      <span class="bnav-icon">📅</span>
+      <span class="bnav-label">行程</span>
+    </button>
+    <button class="bnav-btn" data-tab="budget" onclick="switchTab('budget')">
+      <span class="bnav-icon">💰</span>
+      <span class="bnav-label">预算</span>
+    </button>
+    <button class="bnav-btn" data-tab="packing" onclick="switchTab('packing')">
+      <span class="bnav-icon">🎒</span>
+      <span class="bnav-label">打包</span>
+    </button>
+    <button class="bnav-btn" data-tab="advisor" onclick="switchTab('advisor')">
+      <span class="bnav-icon">🤖</span>
+      <span class="bnav-label">AI顾问</span>
+    </button>
+    <button class="bnav-btn" data-tab="more" onclick="showMoreMenu()">
+      <span class="bnav-icon">⋯</span>
+      <span class="bnav-label">更多</span>
+    </button>
+  </nav>
+
+  <!-- 更多菜单（移动端） -->
+  <div class="more-menu-overlay" id="moreMenuOverlay" onclick="hideMoreMenu()"></div>
+  <div class="more-menu" id="moreMenu">
+    <div class="more-menu-title">更多功能</div>
+    <div class="more-menu-grid">
+      <button onclick="switchTab('members');hideMoreMenu()"><span>👥</span><span>成员</span></button>
+      <button onclick="switchTab('villa');hideMoreMenu()"><span>🏠</span><span>别墅</span></button>
+      <button onclick="switchTab('food');hideMoreMenu()"><span>🍜</span><span>美食</span></button>
+      <button onclick="switchTab('notes');hideMoreMenu()"><span>📝</span><span>笔记</span></button>
+    </div>
+    <div class="more-menu-actions">
+      <button class="more-action-btn" onclick="shareTrip();hideMoreMenu()">🔗 分享行程链接</button>
+      <button class="more-action-btn" onclick="exportPDF();hideMoreMenu()">📤 导出/打印</button>
+    </div>
+  </div>
+
+  <!-- 模态框 -->
+  <div id="modal" class="modal-overlay" onclick="closeModalOnOverlay(event)">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <!-- 悬浮操作按钮（桌面端） -->
+  <div class="fab-group desktop-fab">
+    <button class="fab-main" onclick="toggleFab()" title="更多操作">⚡</button>
+    <div class="fab-items" id="fabItems">
+      <button class="fab-item" onclick="quickAddActivity()" title="快速添加活动">📌</button>
+      <button class="fab-item" onclick="addExpense()" title="记录费用">💳</button>
+      <button class="fab-item" onclick="addNote()" title="写笔记">✏️</button>
+      <button class="fab-item" onclick="scrollToTop()" title="回到顶部">⬆️</button>
+    </div>
+  </div>
+
+</div><!-- end #app -->
+
+<!-- Firebase SDK（可选，配置后开启实时多人同步） -->
+<!-- 如需实时同步，取消下方注释并在 sync.js 中填写配置 -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+<script src="data.js?v=7"></script>
+<script src="sync.js?v=7"></script>
+<script src="app-core.js?v=7"></script>
+<script src="app-budget.js?v=7"></script>
+<script src="app-features.js?v=7"></script>
+<script src="ai-advisor.js?v=7"></script>
+
+<!-- PWA Service Worker 注册 -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('[PWA] Service Worker 已注册，scope:', reg.scope))
+      .catch(err => console.warn('[PWA] Service Worker 注册失败:', err));
+  });
+}
+
+// iOS Safari：检测是否已安装，提示用户添加到主屏幕
+window.addEventListener('load', () => {
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isInStandalone = window.navigator.standalone === true;
+  const dismissed = localStorage.getItem('pwa_install_dismissed');
+
+  if (isIos && !isInStandalone && !dismissed) {
+    setTimeout(() => {
+      const banner = document.createElement('div');
+      banner.id = 'pwa-ios-hint';
+      banner.style.cssText = `
+        position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+        background: rgba(0,0,0,0.85); color: #fff; border-radius: 14px;
+        padding: 14px 20px; font-size: 13px; z-index: 9999;
+        max-width: 320px; text-align: center; line-height: 1.6;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      `;
+      banner.innerHTML = `
+        <div style="font-size:22px;margin-bottom:6px">📲</div>
+        <strong>添加到主屏幕</strong><br>
+        点击底部 <strong>分享</strong> 按钮，然后选择<br>
+        <strong>「添加到主屏幕」</strong>，像 App 一样使用
+        <div style="margin-top:10px">
+          <button onclick="document.getElementById('pwa-ios-hint').remove();localStorage.setItem('pwa_install_dismissed','1')"
+            style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:6px 18px;border-radius:8px;font-size:13px;cursor:pointer">
+            知道了
+          </button>
+        </div>
+      `;
+      document.body.appendChild(banner);
+    }, 3000);
+  }
+});
+
+// Android Chrome：监听安装提示事件
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // 显示安装按钮（如果页面里有 #pwa-install-btn 的话）
+  const btn = document.getElementById('pwa-install-btn');
+  if (btn) btn.style.display = 'block';
+});
+</script>
+</body>
+</html>
