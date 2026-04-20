@@ -49,6 +49,8 @@ function initSync() {
     console.log('[Sync] Firebase 连接成功，实时同步已开启');
     _showSyncBanner('online');
     startListeners();
+    // Firebase 监听器设置后等待首次数据回调，300ms 后强制刷新 UI
+    setTimeout(_refreshAllUI, 300);
   } catch (e) {
     console.warn('[Sync] Firebase 初始化失败，降级为本地存储', e);
     syncState.useLocal = true;
@@ -178,10 +180,14 @@ function startListeners() {
     const data = snap.val();
     if (data) {
       tripData.members = Array.isArray(data) ? data : Object.values(data);
-      if (appState.activeTab === 'members') {
-        if (typeof renderMembers === 'function') renderMembers();
-        if (typeof renderRolesTable === 'function') renderRolesTable();
-      }
+      // 远程数据到达后，自动刷新所有可能受影响的 UI
+      if (typeof renderMembers === 'function') renderMembers();
+      if (typeof renderRolesTable === 'function') renderRolesTable();
+      if (typeof renderSeatingPlan === 'function') renderSeatingPlan();
+      if (typeof renderOverview === 'function') renderOverview();
+      // 如果是首次加载（身份选择页可见），也刷新身份列表
+      const screen = document.getElementById('identityScreen');
+      if (screen && screen.style.display !== 'none' && typeof renderIdentityScreen === 'function') renderIdentityScreen();
     }
   });
 
@@ -190,11 +196,61 @@ function startListeners() {
     const data = snap.val();
     if (data) {
       tripData.itinerary = Array.isArray(data) ? data : Object.values(data);
-      if (appState.activeTab === 'itinerary') {
-        if (typeof renderDayList === 'function') renderDayList();
-      }
+      // 远程数据到达后，自动刷新行程和总览
+      if (typeof renderDayList === 'function') renderDayList();
+      if (typeof selectDay === 'function' && appState) selectDay(appState.selectedDay || 1);
+      if (typeof renderOverview === 'function') renderOverview();
     }
   });
+
+  // 监听别墅房间数据
+  db.ref('villa_rooms').on('value', snap => {
+    const data = snap.val();
+    if (data) {
+      const rooms = Array.isArray(data) ? data : Object.values(data);
+      // 兼容新旧 villa 结构
+      if (tripData.villa.sanya) {
+        tripData.villa.sanya.rooms = rooms;
+        tripData.villa.rooms = rooms;
+      } else {
+        tripData.villa.rooms = rooms;
+      }
+      if (typeof renderRoomAssignment === 'function') renderRoomAssignment();
+    }
+  });
+
+  // 监听别墅规则数据
+  db.ref('villa_rules').on('value', snap => {
+    const data = snap.val();
+    if (data) {
+      const rules = Array.isArray(data) ? data : Object.values(data);
+      if (tripData.villa.sanya) {
+        tripData.villa.sanya.rules = rules;
+        tripData.villa.rules = rules;
+      } else {
+        tripData.villa.rules = rules;
+      }
+      if (typeof renderVillaRules === 'function') renderVillaRules();
+    }
+  });
+}
+
+// ---- 初始化完成后强制刷新一次 UI ----
+function _refreshAllUI() {
+  try {
+    if (typeof renderOverview === 'function') renderOverview();
+    if (typeof renderDayList === 'function') renderDayList();
+    if (typeof renderMembers === 'function') renderMembers();
+    if (typeof renderPacking === 'function') renderPacking();
+    if (typeof renderBudget === 'function') renderBudget();
+    if (typeof renderNotes === 'function') renderNotes();
+    if (typeof renderRoomAssignment === 'function') renderRoomAssignment();
+    if (typeof renderVillaRules === 'function') renderVillaRules();
+    if (typeof renderShoppingList === 'function') renderShoppingList();
+    console.log('[Sync] UI 全局刷新完成');
+  } catch(e) {
+    console.warn('[Sync] UI 刷新时出错', e);
+  }
 }
 
 // ---- 写入Firebase ----

@@ -3,7 +3,7 @@
  * 让网页可以离线使用，安装到桌面后无网络也能打开
  */
 
-const CACHE_NAME = 'hainan-trip-v1';
+const CACHE_NAME = 'hainan-trip-v2';
 
 // 需要缓存的核心文件（App Shell）
 const CORE_FILES = [
@@ -14,6 +14,7 @@ const CORE_FILES = [
   './app-budget.js',
   './app-features.js',
   './ai-advisor.js',
+  './lucky-draw.js',
   './data.js',
   './cloud.js',
   './sync.js',

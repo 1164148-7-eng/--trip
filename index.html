@@ -32,7 +32,7 @@
     <div class="identity-header">
       <div class="identity-emoji">🌴</div>
       <h2>海南七日</h2>
-      <p>珠海 → 三亚 · 5月11日–17日</p>
+      <p>万宁 + 三亚 · 5月11日–17日</p>
       <span class="identity-sub">选择你的身份，开始规划</span>
     </div>
     <div class="identity-members" id="identityMembers"></div>
@@ -50,7 +50,7 @@
         <span class="logo-icon">🌴</span>
         <div class="logo-text">
           <h1>海南七日</h1>
-          <span class="logo-sub">珠海 → 三亚 · 5月11–17日</span>
+          <span class="logo-sub">万宁 + 三亚 · 5月11–17日</span>
         </div>
       </div>
     </div>
@@ -81,6 +81,9 @@
       </button>
       <button class="nav-btn" data-tab="advisor" onclick="switchTab('advisor')">
         <span class="nav-icon">🤖</span><span>AI顾问</span>
+      </button>
+      <button class="nav-btn" data-tab="luckydraw" onclick="switchTab('luckydraw')">
+        <span class="nav-icon">🎰</span><span>抽签</span>
       </button>
     </nav>
     <div class="header-actions">
@@ -303,6 +306,10 @@
       </div>
     </section>
 
+    <!-- ==================== 抽签 TAB ==================== -->
+    <section id="tab-luckydraw" class="tab-content">
+    </section>
+
     <!-- ==================== AI顾问 TAB ==================== -->
     <section id="tab-advisor" class="tab-content">
       <div class="advisor-layout">
@@ -397,6 +404,7 @@
       <button onclick="switchTab('villa');hideMoreMenu()"><span>🏠</span><span>别墅</span></button>
       <button onclick="switchTab('food');hideMoreMenu()"><span>🍜</span><span>美食</span></button>
       <button onclick="switchTab('notes');hideMoreMenu()"><span>📝</span><span>笔记</span></button>
+      <button onclick="switchTab('luckydraw');hideMoreMenu()"><span>🎰</span><span>抽签</span></button>
     </div>
     <div class="more-menu-actions">
       <button class="more-action-btn" onclick="shareTrip();hideMoreMenu()">🔗 分享行程链接</button>
@@ -427,12 +435,13 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
-<script src="data.js?v=7"></script>
-<script src="sync.js?v=7"></script>
-<script src="app-core.js?v=7"></script>
-<script src="app-budget.js?v=7"></script>
-<script src="app-features.js?v=7"></script>
-<script src="ai-advisor.js?v=7"></script>
+<script src="data.js?v=8"></script>
+<script src="sync.js?v=8"></script>
+<script src="app-core.js?v=8"></script>
+<script src="app-budget.js?v=8"></script>
+<script src="app-features.js?v=8"></script>
+<script src="ai-advisor.js?v=8"></script>
+<script src="lucky-draw.js?v=8"></script>
 
 <!-- PWA Service Worker 注册 -->
 <script>

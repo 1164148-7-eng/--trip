@@ -735,24 +735,15 @@ function printDay() {
 // 身份选择 & 用户系统
 // ====================================================
 
-// 9位成员配置（与 data.js 中的成员对应，颜色/头像可自定义）
-const TRIP_MEMBERS = [
-  { name: '小雅', avatar: '👩', color: '#FF6B9D' },
-  { name: '小敏', avatar: '👩‍🦰', color: '#FF9F43' },
-  { name: '小林', avatar: '👩‍🦱', color: '#A29BFE' },
-  { name: '小婷', avatar: '👩‍🦳', color: '#00CEC9' },
-  { name: '小慧', avatar: '👩‍🦲', color: '#00B894' },
-  { name: '阿明', avatar: '👨', color: '#0099FF' },
-  { name: '阿强', avatar: '👨‍🦰', color: '#6C5CE7' },
-  { name: '阿杰', avatar: '👨‍🦱', color: '#E17055' },
-  { name: '阿伟', avatar: '👨‍🦳', color: '#FDCB6E' },
-];
+// 成员列表动态引用（始终使用 tripData.members，避免硬编码不一致）
+function getTripMembers() {
+  return (tripData.members && tripData.members.length > 0) ? tripData.members : [];
+}
 
 function renderIdentityScreen() {
   const container = document.getElementById('identityMembers');
   if (!container) return;
-  // 优先用 tripData.members（Firebase同步的），无则用 TRIP_MEMBERS
-  const members = (tripData.members && tripData.members.length > 0) ? tripData.members : TRIP_MEMBERS;
+  const members = getTripMembers();
   container.innerHTML = members.map(m => `
     <button class="identity-member-btn" onclick="selectIdentity('${m.name}')">
       <span class="identity-member-avatar">${m.emoji || m.avatar || '👤'}</span>
@@ -763,8 +754,7 @@ function renderIdentityScreen() {
 }
 
 function selectIdentity(name) {
-  // 先从 tripData.members 找，再从 TRIP_MEMBERS 找
-  const allMembers = (tripData.members && tripData.members.length > 0) ? tripData.members : TRIP_MEMBERS;
+  const allMembers = getTripMembers();
   const member = allMembers.find(m => m.name === name) || { name, avatar: '👤', emoji: '👤', color: '#0099FF' };
   const userData = {
     name: member.name,
@@ -797,7 +787,7 @@ function getCurrentUser() {
 
 function showUserSwitch() {
   const currentUser = getCurrentUser();
-  const allMembers = (tripData.members && tripData.members.length > 0) ? tripData.members : TRIP_MEMBERS;
+  const allMembers = getTripMembers();
   const html = `
     <div class="modal-header" style="padding-bottom:12px;border-bottom:1px solid #f0f0f0;margin-bottom:12px">
       <h3 style="margin:0;font-size:17px;font-weight:700">👤 切换身份</h3>
@@ -851,9 +841,9 @@ const AVATAR_OPTIONS = {
 };
 
 function showEditProfile(memberName) {
-  const member = TRIP_MEMBERS.find(m => m.name === memberName);
+  const member = getTripMembers().find(m => m.name === memberName);
   const storedUser = getCurrentUser();
-  // 合并：以 TRIP_MEMBERS 为基础，再用 localStorage 覆盖
+  // 合并：以 tripData.members 为基础，再用 localStorage 覆盖
   const user = { ...member, ...storedUser };
   const gender = user.gender || '';
 
@@ -995,16 +985,16 @@ function saveProfile(originalName) {
     newAvatar = preview ? preview.textContent : '👤';
   }
 
-  // 更新 TRIP_MEMBERS（按原名匹配）
-  const idx = TRIP_MEMBERS.findIndex(m => m.name === originalName);
+  // 更新 tripData.members（按原名匹配）
+  const idx = tripData.members.findIndex(m => m.name === originalName);
   if (idx >= 0) {
-    TRIP_MEMBERS[idx].name = newName;
-    TRIP_MEMBERS[idx].avatar = newAvatar;
-    TRIP_MEMBERS[idx].gender = gender;
+    tripData.members[idx].name = newName;
+    tripData.members[idx].emoji = newAvatar;
+    tripData.members[idx].gender = gender;
   }
 
   // 保存到 localStorage
-  const userData = { name: newName, avatar: newAvatar, color: idx >= 0 ? TRIP_MEMBERS[idx].color : '#0099FF', gender };
+  const userData = { name: newName, avatar: newAvatar, color: idx >= 0 ? (tripData.members[idx].color || '#0099FF') : '#0099FF', gender };
   localStorage.setItem('hainan_user', JSON.stringify(userData));
 
   // 同步到 cloud/sync 层
@@ -1064,6 +1054,9 @@ function switchTab(tabName) {
     if (typeof renderNotes === 'function') renderNotes();
     if (typeof renderTips === 'function') renderTips();
     if (typeof renderEmergencyContacts === 'function') renderEmergencyContacts();
+  }
+  if (tabName === 'luckydraw') {
+    if (typeof luckyDraw !== 'undefined' && typeof luckyDraw.renderLuckyDraw === 'function') luckyDraw.renderLuckyDraw();
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
